@@ -4,3 +4,16 @@ outputs/
 data/cache/
 .venv/
 .env
+
+# Étude locale : autorisations des cotations de bourse à vérifier avant diffusion
+donnees_locales/
+resultats_locaux/
+echantillons/reglements.csv
+echantillons/liquidite_mais.csv
+echantillons/controle_roulements.csv
+echantillons/descriptif_volatilite_risque.json
+web/node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+.pytest_cache/

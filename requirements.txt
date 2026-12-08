@@ -5,5 +5,5 @@ scikit-learn
 lightgbm
 yfinance
 requests
-streamlit>=1.50
+streamlit==1.68.0
 plotly

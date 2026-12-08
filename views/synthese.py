@@ -18,7 +18,7 @@ INK, MUTED, COLD, WARM = "#17303A", "#536972", "#2F78A8", "#D09A1E"
 LABELS = {
     "WTI Crude":        ("Pétrole WTI", "Le pétrole WTI", "le baril", 1),
     "Brent Crude":      ("Pétrole Brent", "Le pétrole Brent", "le baril", 1),
-    "Natural Gas (HH)": ("Gaz naturel US", "Le gaz naturel américain", "le million de BTU", 1),
+    "Natural Gas (HH)": ("Gaz naturel américain", "Le gaz naturel américain", "le million de BTU", 1),
     "Wheat":            ("Blé", "Le blé", "le boisseau", 0.01),
     "Corn":             ("Maïs", "Le maïs", "le boisseau", 0.01),
     "Soybeans":         ("Soja", "Le soja", "le boisseau", 0.01),
@@ -131,11 +131,11 @@ def table(rows: list[dict], target) -> str:
         verdict = "Mieux que le hasard" if r["reliable"] else "Proche du hasard"
         body += (f'<tr><th scope="row">{escape(r["label"])}<small>{usd(r["price"])} {r["unit"]}</small></th>'
                  f'<td class="gci-scale">{scale}</td><td data-label="Prix prévu">{forecast}</td>'
-                 f'<td data-label="Bon sens dans le passé">{r["hits"] * 100:.0f} fois sur 100<small>{verdict}</small></td></tr>')
-    return (f'<table class="gci gci-table"><thead><tr><th scope="col">Prix actuel</th>'
+                 f'<td data-label="Directions correctement prévues">{r["hits"] * 100:.0f} fois sur 100<small>{verdict}</small></td></tr>')
+    return (f'<table class="gci gci-table"><thead><tr><th scope="col">Dernier prix observé</th>'
             f'<th scope="col" class="gci-scale">Variation possible d\'ici le {day(target)}'
             f'<span class="gci-axis" aria-hidden="true">{axis}</span></th><th scope="col">Prix prévu</th>'
-            f'<th scope="col">Bon sens dans le passé</th></tr></thead><tbody>{body}</tbody></table>')
+            f'<th scope="col">Directions correctement prévues</th></tr></thead><tbody>{body}</tbody></table>')
 
 
 def price_chart(c: dict, r: dict, asof, target) -> go.Figure:
@@ -199,7 +199,7 @@ def update_button():
 st.html(CSS)
 if not RES.exists():
     html('<div class="gci gci-head"><h1>Aucune prévision pour le moment</h1>'
-            "<p>Lancez une première mise à jour pour télécharger les prix et la météo.</p></div>")
+            "<p>Aucun résultat du prototype historique n’a été enregistré. La page Faisabilité présente les résultats de l’audit du maïs.</p></div>")
     update_button()
     st.stop()
 
@@ -215,11 +215,11 @@ since = min(R[n]["preds"].index[0] for n in names).year
 
 # --------------------------------------------------------------------------- réponse
 if R["meta"]["source"] == "synthetic":
-    title = "Démonstration : ces chiffres sont fictifs"
-    text = "Les vraies données n'ont pas été chargées. N'utilisez rien de cette page pour décider."
+    title = "Démonstration sur données synthétiques"
+    text = "Ces prix et ces résultats ont été simulés pour illustrer le fonctionnement du prototype."
 else:
-    title = (f"Prévisions plus fiables que le hasard : {', '.join(good)}" if good else
-             "Aucune prévision n'est assez fiable pour acheter ou vendre")
+    title = (f"Le seuil indicatif du prototype est dépassé pour {', '.join(good)}" if good else
+             "Aucune matière ne dépasse le seuil de fiabilité du prototype")
     text = (f"Depuis {since}, le modèle a trouvé le bon sens de variation "
             + (f"{lo} fois sur 100" if lo == hi else f"entre {lo} et {hi} fois sur 100 selon la matière")
             + ". Une pièce lancée en l'air ferait 50. "
@@ -235,6 +235,10 @@ with right:
     update_button()
 
 # --------------------------------------------------------------------------- vue d'ensemble
+synthetique = R["meta"]["source"] == "synthetic"
+origine = "DONNÉES SYNTHÉTIQUES" if synthetique else "Yahoo Finance, contrats à terme continus"
+st.subheader("Quelles variations le prototype envisage-t-il ?")
+st.caption(f"{origine} · Dernière séance affichée le {day(asof, True)}")
 html(table(rows, target))
 miss = [round((1 - f(r["cover"] for r in rows)) * 100) for f in (max, min)]
 html('<p class="gci gci-note">La barre montre la fourchette de prix estimée : bleu pour la baisse, ocre pour la hausse. '
@@ -248,15 +252,31 @@ choice = st.segmented_control("Matière première", list(by_label), default=rows
 r = by_label[choice or rows[0]["label"]]
 c = R[r["name"]]
 chart, side = st.columns([5, 3], gap="large")
-chart.plotly_chart(price_chart(c, r, c["latest"]["asof"], target), width="stretch", config={"displayModeBar": False})
+date_matiere = c["latest"]["asof"]
+date_prevue = date_matiere + pd.offsets.BDay(h)
+figure = price_chart(c, r, date_matiere, date_prevue)
+titre = f"Comment évolue le prix affiché pour la matière « {r['label']} » ?"
+chart.markdown(f"**{titre}**")
+if synthetique:
+    figure.update_layout(title=dict(text="DONNÉES SYNTHÉTIQUES", font=dict(size=14)), margin_t=45)
+figure.update_yaxes(title_text=f"Dollars par unité ({r['unit']})")
+figure.update_xaxes(rangeslider_visible=True)
+chart.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "locale": "fr"})
+chart.caption(f"{origine} · Dernière séance affichée le {day(date_matiere, True)}. "
+              "La ligne continue retrace le prix. Les bandes colorées indiquent les bornes estimées.")
+with chart.expander("Les mathématiques"):
+    st.latex(r"P_{t+h}^{(q)} = P_t \exp(\hat r_{t,h}^{(q)})")
+    st.write("Le prix projeté convertit un quantile de rendement logarithmique en dollars. "
+             "Les bornes visent 80 % de couverture. Les changements de contrat peuvent fausser cette estimation.")
+    st.caption("À compléter par l’étudiant : dérivation.")
 if r["ready"]:
     p0 = r["price"]
-    outlook = (f"{r['subject']} vaut {usd(p0)} {r['unit']}. Le modèle prévoit {usd(p0 * (1 + r['pred']))} le {day(target)}, "
+    outlook = (f"{r['subject']} vaut {usd(p0)} {r['unit']}. Le modèle prévoit {usd(p0 * (1 + r['pred']))} le {day(date_prevue)}, "
                f"dans une fourchette de {usd(p0 * (1 + r['low']))} à {usd(p0 * (1 + r['high']))}.")
 else:
     outlook = f"{r['subject']} vaut {usd(r['price'])} {r['unit']}. Mettez à jour les données pour obtenir une prévision."
-helps = ("Dans nos tests, la météo améliore la prévision de cette matière." if r["weather_helps"] else
-         "Nos tests ne prouvent pas que la météo améliore la prévision de cette matière.")
+helps = ("Le test du prototype indique un gain associé à la météo. Son délai de publication reste à vérifier." if r["weather_helps"] else
+         "Le test du prototype ne met pas en évidence de gain lié à la météo.")
 html(f'<div class="gci gci-detail"><h3>Prix attendu</h3><p>{outlook}</p>'
           f'<h3>Météo des 30 derniers jours</h3><p>{weather_text(c)}</p>'
           f'<h3>Effet de la météo</h3><p>{helps}</p></div>', side)

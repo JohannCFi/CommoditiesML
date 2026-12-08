@@ -1,0 +1,55 @@
+<style>
+[data-testid="stMainMenu"], [data-testid="stAppDeployButton"],
+[data-testid="stToolbarActions"], [data-testid="stElementToolbar"],
+#MainMenu {display: none !important}
+</style>
+<script>
+(() => {
+  const fr = new Map(Object.entries({
+    "Skip to main content": "Aller au contenu principal", "Stop": "Arrêter",
+    "Sidebar": "Barre latérale", "Collapse sidebar": "Replier la barre latérale",
+    "Expand sidebar": "Ouvrir la barre latérale", "Open sidebar": "Ouvrir la barre latérale",
+    "Close sidebar": "Fermer la barre latérale", "App pages": "Pages de l’application",
+    "Main menu": "Menu principal", "Link to heading": "Lien vers ce titre",
+    "Open": "Ouvrir", "Close": "Fermer", "Clear": "Effacer", "Clear all": "Tout effacer",
+    "Choose an option": "Choisir une option", "Choose options": "Choisir des options",
+    "Type to search": "Saisir pour rechercher", "No options": "Aucun choix",
+    "No results": "Aucun résultat", "No results found": "Aucun résultat",
+    "View fullscreen": "Afficher en plein écran", "Exit fullscreen": "Quitter le plein écran",
+    "Running...": "Calcul en cours…", "Running": "Calcul en cours"
+  }));
+  const attrs = ["aria-label","placeholder","title","aria-roledescription"];
+  const elements = attrs.map(a => "["+a+"]").join(",");
+  function localiser(el) {
+    for (const a of attrs) {
+      const valeur = el.getAttribute(a);
+      if (fr.has(valeur)) el.setAttribute(a,fr.get(valeur));
+    }
+    if (el.firstChild?.nodeType === Node.TEXT_NODE && el.childNodes.length === 1) {
+      const valeur = el.firstChild.nodeValue.trim();
+      if (fr.has(valeur)) el.firstChild.nodeValue = fr.get(valeur);
+    }
+  }
+  function parcourir(el) {
+    if (el.nodeType === Node.TEXT_NODE) {
+      if (el.parentElement) localiser(el.parentElement);
+    } else if (el.nodeType === Node.ELEMENT_NODE) {
+      localiser(el);
+      el.querySelectorAll(elements + ', [data-testid="stSkipToContent"],button,button span,[role="option"],[role="status"]').forEach(localiser);
+    }
+  }
+  document.documentElement.lang = "fr";
+  if (window.observateurNavigationFr) window.observateurNavigationFr.disconnect();
+  parcourir(document.body);
+  window.observateurNavigationFr = new MutationObserver(changements => {
+    for (const m of changements) {
+      if (m.type === "childList") m.addedNodes.forEach(parcourir);
+      else if (m.type === "attributes") localiser(m.target);
+      else parcourir(m.target);
+    }
+  });
+  window.observateurNavigationFr.observe(document.body, {
+    childList:true, subtree:true, attributes:true, attributeFilter:attrs, characterData:true
+  });
+})();
+</script>

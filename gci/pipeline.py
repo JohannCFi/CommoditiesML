@@ -66,7 +66,7 @@ def run_one(name, spec, data, h=C.HORIZON):
                 wx=F[wx_cols], regions=spec["regions"])
 
 
-def run(source="auto", commodities=None, log=print):
+def run(source="real", commodities=None, log=print):
     t0 = time.time()
     commodities = commodities or list(C.COMMODITIES)
     specs = {k: C.COMMODITIES[k] for k in commodities}

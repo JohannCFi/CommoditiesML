@@ -1,0 +1,26 @@
+"""Une reconstruction complète des analyses ; la collecte en ligne est facultative."""
+import argparse
+from pathlib import Path
+from uuid import uuid4
+
+from api.assembler import assembler
+from api.soutenance import generer
+from evolution.collecte import reconstruire, collecter_positions
+from evolution.importer_options import reconstruire as importer_options
+from evolution.recherche import calculer
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--collecte",action="store_true",help="Relire les rapports du manifeste auprès de leurs archives publiques.")
+    args=p.parse_args()
+    racine=Path(__file__).resolve().parent
+    if args.collecte:
+        e=racine/"echantillons"
+        reconstruire(e,racine/"donnees_locales"/"rapports_ams")
+        collecter_positions(e)
+        importer_options(racine/"donnees_locales"/"options_mais.csv")
+    dossier=racine/"resultats_locaux"/uuid4().hex
+    calculer(racine,dossier)
+    assembler(dossier)
+    generer(dossier)
+    print("Les résultats de développement sont prêts. Réserve 2027 fermée.")

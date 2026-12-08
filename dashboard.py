@@ -1,9 +1,12 @@
-"""Dashboard Streamlit - Global Commodity Intelligence.   Lancer :  streamlit run dashboard.py"""
+"""Point d’entrée du tableau de bord local."""
+from pathlib import Path
+
 import streamlit as st
 
-st.set_page_config(page_title="Prévisions matières premières", page_icon=":material/show_chart:", layout="wide")
-
+st.set_page_config(page_title="Étude des matières premières", page_icon="🌽", layout="wide")
+st.html(Path(__file__).parent / "views" / "navigation_fr.html", unsafe_allow_javascript=True)
 st.navigation([
-    st.Page("views/synthese.py", title="Synthèse", default=True),
+    st.Page("views/faisabilite.py", title="Faisabilité", default=True),
+    st.Page("views/synthese.py", title="Synthèse", url_path="synthese"),
     st.Page("views/technique.py", title="Analyse technique", url_path="technique"),
 ], position="top").run()

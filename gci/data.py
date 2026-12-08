@@ -1,5 +1,5 @@
 """Collecte des données : prix (yfinance), météo (Open-Meteo / ERA5), macro (yfinance).
-Si le réseau est indisponible (ou source='synthetic'), un générateur synthétique est utilisé.
+Le générateur synthétique est utilisé uniquement sur demande explicite.
 Le générateur *plante* volontairement quelques effets météo (voir `synthetic`) : il sert
 uniquement à valider la plomberie du pipeline, JAMAIS à tirer des conclusions économiques.
 """
@@ -149,16 +149,11 @@ def synthetic(commodities: dict, seed: int = 7) -> dict:
                 meta=dict(source="synthetic", note="Données SYNTHÉTIQUES avec effets météo plantés (démo de plomberie)"))
 
 
-def load_data(source: str = "auto", commodities: dict | None = None) -> dict:
+def load_data(source: str = "real", commodities: dict | None = None) -> dict:
+    """Les données de démonstration exigent une demande explicite."""
     commodities = commodities or C.COMMODITIES
     if source == "synthetic":
         return synthetic(commodities)
-    try:
-        return fetch_real(commodities)
-    except Exception as e:                                   # noqa: BLE001
-        if source == "real":
-            raise
-        print(f"[data] Données réelles indisponibles ({type(e).__name__}: {e}) -> fallback synthétique")
-        d = synthetic(commodities)
-        d["meta"]["fallback_reason"] = f"{type(e).__name__}: {e}"
-        return d
+    if source not in ("real", "auto"):
+        raise ValueError("Source de données inconnue.")
+    return fetch_real(commodities)
