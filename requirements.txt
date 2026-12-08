@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+scikit-learn
+lightgbm
+yfinance
+requests
+streamlit>=1.50
+plotly
