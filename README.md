@@ -16,7 +16,9 @@ Météo + macro + prix -> modèles ML (walk-forward) -> prévision de rendement 
 - gci/features.py  features par modalité (price / macro / calendar / weather), anti look-ahead
 - gci/models.py    Ridge + LightGBM (+ quantiles), walk-forward avec embargo, backtest, bootstrap ΔIC
 - gci/pipeline.py  orchestration -> outputs/results.pkl
-- dashboard.py     Streamlit/Plotly
+- dashboard.py     point d'entrée Streamlit (navigation)
+- views/synthese.py   page manager : fiabilité, fourchettes de prix, détail par matière
+- views/technique.py  page analyste : métriques, tests, backtest, méthodologie
 
 ## Pistes d'extension (cf. cahier des charges)
 AIS maritime, stocks EIA/USDA, COT, term structure (spreads calendaires), prévisions météo point-in-time

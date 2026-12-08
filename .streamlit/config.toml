@@ -1,0 +1,10 @@
+[theme]
+base = "light"
+primaryColor = "#1D5C86"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDF2F4"
+textColor = "#17303A"
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap, sans-serif"
+
+[client]
+toolbarMode = "viewer"
