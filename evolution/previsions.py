@@ -9,7 +9,7 @@ from lightgbm import LGBMRegressor
 from .previsions_stats import NIVEAUX, controles, diebold_mariano, es_grille, holm, qlike
 
 
-VOL = ["Historique", "GARCH(1,1)", "HAR", "HAR saisonnier", "Arbres de décision"]
+VOL = ["Historique", "GARCH(1,1)", "HAR", "HAR saisonnier", "Boosting de gradient (LightGBM)"]
 RISQUE = ["Simulation historique", "Simulation historique filtrée", "Régression quantile"]
 X = ["j", "s", "m"]
 XS = X + ["sin", "cos"]
@@ -108,7 +108,7 @@ def _base(df, seances, source):
 
 def _modeles_vol(tr, graine):
     ajustements = {}
-    for nom, variables in [("HAR",X), ("HAR saisonnier",XS), ("Arbres de décision",XS)]:
+    for nom, variables in [("HAR",X), ("HAR saisonnier",XS), ("Boosting de gradient (LightGBM)",XS)]:
         reg=(LGBMRegressor(n_estimators=60,num_leaves=7,min_child_samples=30,learning_rate=.05,
                            random_state=graine,n_jobs=1,verbosity=-1,deterministic=True,force_col_wise=True)
              if nom==VOL[-1] else LinearRegression())

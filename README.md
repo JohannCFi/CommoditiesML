@@ -23,7 +23,7 @@ Le dossier de soutenance se lit dans `docs/soutenance.html`. Le protocole, le jo
 Observatoire (application actuelle)
 - evolution/collecte.py, importer_options.py  collecte USDA AMS, CFTC et bulletin d’options CME
 - evolution/marches.py     contrat actif, rendements intra-contrat, roulements, courbe
-- evolution/previsions.py  volatilité (historique, GARCH, HAR, arbres) et risque (VaR, ES), tests
+- evolution/previsions.py  volatilité (historique, GARCH, HAR, boosting de gradient LightGBM) et risque (VaR, ES), tests
 - evolution/dependance.py  ACP, marges ARMA-GARCH, copules, régimes
 - evolution/options.py     arbre américain, volatilité implicite, SVI, stratégies
 - evolution/recherche.py   reconstruction hors ligne des résultats -> resultats_locaux/
