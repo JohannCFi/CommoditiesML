@@ -10,7 +10,7 @@ from .dependance import analyser_dependance, maturites_constantes, _acp
 from .marches import actifs, calendrier, rendements
 from .options import bilan_chaine
 from .previsions import analyser
-from .protocole import developpement, RELEVE, RESERVE_DEBUT, GRAINE
+from .protocole import developpement, RELEVE, RESERVE_DEBUT
 
 
 def sauver(chemin, objet):

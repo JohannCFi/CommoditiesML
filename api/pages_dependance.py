@@ -1,6 +1,8 @@
 """Mise en forme de résultats enregistrés, sans ajustement de modèle."""
 import pandas as pd
 
+from evolution.importer_options import BULLETIN_NUMERO
+
 
 NOMS={"mais":"maïs","ble":"blé","soja":"soja"}
 
@@ -90,14 +92,16 @@ def page_options(bilan,chaine,demo):
     df=df.loc[(df.contrat==con)&(df.echeance_option.astype(str).str[:10]==expiration)]
     if df.empty:return vide
     ratio=e.get("volatilite_a_la_monnaie")
-    src="Démonstration synthétique" if demo else "CME, bulletin final nº 186, sections 03 et 56"
+    src="Démonstration synthétique" if demo else f"CME, bulletin final nº {BULLETIN_NUMERO}, sections 03 et 56"
     phrase=(f"Le {jour}, les primes de {con} correspondent à une volatilité annuelle de {_pc(ratio)} à la monnaie."
             if ratio is not None else "La chaîne observée permet de lire les primes ; trop peu d’exercices permettent d’estimer une courbe fiable.")
     f={"titre":"Options sur maïs","conclusion":phrase,"indicateurs":{
            "Prix du terme":_n(e["terme"],2)+" ¢/boisseau","Jours jusqu’à l’expiration":str(e["jours"]),
-           "Volatilité à la monnaie":_pc(ratio),"Variation implicite indicative":_n(e.get("mouvement_implicite_approx"),2)+" ¢/boisseau"},
+           "Volatilité à la monnaie":_pc(ratio),"Variation implicite indicative":_n(e.get("mouvement_implicite_approx"),2)+(" ¢/boisseau" if e.get("mouvement_implicite_approx") is not None else "")},
        "contrat":{"date":jour,"contrat":con,"echeance_option":expiration,"terme":e["terme"],
-                  "exercices":sorted(float(i) for i in df.exercice.unique())},
+                  "exercices":sorted(float(i) for i in df.exercice.unique()),"volatilite":ratio,
+                  "primes":[{"sens":str(r.sens),"exercice":float(r.exercice),"prime":float(r.prime)} for r in df.itertuples()]
+                            if {"sens","prime"}<=set(df) else []},
        "graphiques":[],"tableaux":[],"paragraphes":[],
        "notes":[f"Taux annuel composé en continu de {_pc(b['taux_hypothese'])}, hypothèse de calcul. Arbre américain sur le terme correspondant, base 365 jours. Black-76 approxime le prix européen.",
                 "Un seul instantané vérifié. Évolution de la surface, comparaison de volatilité implicite et réalisée, détection d’anomalies : historique insuffisant.",

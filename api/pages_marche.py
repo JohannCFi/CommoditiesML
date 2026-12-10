@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from evolution.importer_options import BULLETIN_DATE
 from evolution.marches import actifs, courbe, rendements, roulements
 
 ECH = Path(__file__).resolve().parents[1] / "echantillons"
@@ -15,6 +16,14 @@ def nombre(valeur, decimales=2):
     if pd.isna(valeur):
         return "indisponible"
     return f"{valeur:,.{decimales}f}".replace(",", " ").replace(".", ",")
+
+
+MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def _jour_fr(jour):
+    jour = pd.Timestamp(jour)
+    return f"{jour.day} {MOIS_LONGS[jour.month-1]} {jour.year}"
 
 
 def _jours(serie):
@@ -101,13 +110,16 @@ def page_terme(cours, mat, *, demo):
         if mat == "mais":
             if (ECH / "liquidite_mais.csv").is_file():
                 liq = pd.read_csv(ECH / "liquidite_mais.csv")
-                tableaux.append(_table("Quelles échéances concentraient les échanges le 28 septembre 2026 ?",
+                jour_liq = pd.Timestamp(liq["date"].iloc[0] if "date" in liq else BULLETIN_DATE)
+                tableaux.append(_table(f"Quelles échéances concentraient les échanges le {_jour_fr(jour_liq)} ?",
                                        ["Échéance","Règlement (¢/boisseau)","Volume électronique","Positions ouvertes"],
                                        [[v.contrat,nombre(v.reglement),nombre(v.volume_electronique,0),
                                          nombre(v.interet_ouvert,0)] for v in liq.itertuples()],
-                                       "Bulletin final CME, section 03, séance du 28/09/2026. Instantané distinct de la série USDA. Volumes électroniques et positions ouvertes en contrats."))
+                                       f"Bulletin final CME, section 03, séance du {jour_liq:%d/%m/%Y}. Instantané distinct de la série USDA. Volumes électroniques et positions ouvertes en contrats."))
             rapports = pd.read_csv(ECH / "rapports_agricoles.csv")
-            tableaux.append(_table("Quelles informations agricoles ont été publiées le 12 septembre 2024 ?",
+            jours_pub = sorted(pd.to_datetime(rapports.publication_date).unique())
+            titre_pub = " et le ".join(_jour_fr(j) for j in jours_pub)
+            tableaux.append(_table(f"Quelles informations agricoles ont été publiées le {titre_pub} ?",
                                    ["Publication","Date de publication","Période de référence","Indicateur","Valeur"],
                                    [[v.publication, v.publication_date,v.reference,v.variable,f"{nombre(v.valeur,1)} {v.unite}"] for v in rapports.itertuples()],
                                    "Deux publications datées de l’USDA. Heure de première publication non vérifiée. Ces valeurs sont exclues des modèles."))
@@ -130,5 +142,5 @@ def page_terme(cours, mat, *, demo):
                            "Un règlement identique peut être légitime. Les barèmes de limites historiques et les extrêmes intrajournaliers sont nécessaires pour confirmer les journées de limite."))
     return dict(titre=f"Contrats à terme · {NOMS[mat]}", conclusion=f"Au {t.date:%d/%m/%Y}, le contrat {t.contrat} se règle à {nombre(t.reglement)} cents US par boisseau. {_interpretation(pente)}",
                 indicateurs={"Règlement (¢/boisseau)":nombre(t.reglement), "Échéance suivie":t.contrat,
-                             "Variation sur une séance":nombre(100*t.rendement)+" %", "Séances avec règlement":nombre(len(dernier),0)},
+                             "Variation sur une séance":nombre(100*t.rendement)+" %" if pd.notna(t.rendement) else "indisponible", "Séances avec règlement":nombre(len(dernier),0)},
                 graphiques=graphiques, tableaux=tableaux, notes=notes)

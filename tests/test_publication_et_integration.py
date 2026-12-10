@@ -8,6 +8,9 @@ from fastapi.testclient import TestClient
 from api.serveur import app, RACINE, version
 from evolution.protocole import developpement, premieres_seances
 
+reconstruction = pytest.mark.skipif(not (RACINE/"resultats_locaux"/"version.json").is_file(),
+                                    reason="Aucune reconstruction : lancer reconstruire.cmd.")
+
 
 def test_premiere_cloture_strictement_apres_la_publication():
     heures = pd.date_range("2024-09-11 13:20", periods=3, freq="D", tz="America/Chicago")
@@ -24,6 +27,7 @@ def test_reserve_verrouillee():
     assert json.loads((RACINE/"docs"/"reserve-2027.json").read_text(encoding="utf-8"))["evaluations_effectuees"]==0
 
 
+@reconstruction
 @pytest.mark.parametrize("matiere",["mais","ble","soja"])
 @pytest.mark.parametrize("mode",["reel","demo"])
 def test_livraison_par_matiere(matiere,mode):
@@ -42,6 +46,7 @@ def test_livraison_par_matiere(matiere,mode):
     assert not (pd.to_datetime(data["date"])>=pd.Timestamp("2027-01-01"))
 
 
+@reconstruction
 def test_calculateur_accepte_le_contrat_archive_uniquement():
     c=json.loads((version()/"contrats_options.json").read_text(encoding="utf-8"))[0]
     demande={k:c[k] for k in ("mode","date","contrat","terme")}

@@ -80,7 +80,14 @@ def simuler(d:Demande):
                "y":[s[cle] for s in r["scenarios"]]} for nom,cle in [
                 ("À l’échéance","resultat_a_echeance"),("Réévaluation théorique","resultat_modele")]]
     cles={"Prime (¢/boisseau)":"prime","Delta":"delta","Gamma":"gamma","Véga par point":"vega_par_point","Thêta par jour":"theta_par_jour","Rhô par point":"rho_par_point"}
-    return {"indicateurs":{n:f"{gr[k]:.4f}".replace(".",",") for n,k in cles.items()},
+    indicateurs = {n:f"{gr[k]:.4f}".replace(".",",") for n,k in cles.items()}
+    observees = {(p["sens"],p["exercice"]):p["prime"] for p in connu.get("primes",[])}
+    if all((j.sens,j.exercice) in observees for j in d.jambes):
+        nette = sum(j.quantite*observees[j.sens,j.exercice] for j in d.jambes)
+        theorique = indicateurs.pop("Prime (¢/boisseau)")
+        indicateurs = {"Prime observée (¢/boisseau)":f"{nette:.4f}".replace(".",","),
+                       "Prime théorique (¢/boisseau)":theorique, **indicateurs}
+    return {"indicateurs":indicateurs,
             "graphique":{"titre":"Quel résultat pour chaque niveau du contrat à terme ?","courbes":series,"axe":"Cours du contrat (¢/boisseau)","unite":"¢/boisseau",
              "lecture":"La ligne à échéance retranche les primes théoriques initiales. L’autre ligne applique le choc de volatilité avant échéance.",
              "formule":r"G_T=\sum_j n_j\,[\max(s_j(F_T-K_j),0)-P_j]",

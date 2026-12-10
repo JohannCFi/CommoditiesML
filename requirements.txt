@@ -1,9 +1,9 @@
-numpy
-pandas
-scipy
-scikit-learn
-lightgbm
-yfinance
-requests
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+yfinance==1.8.0
+requests==2.34.2
 streamlit==1.68.0
-plotly
+plotly==7.2.0

@@ -55,7 +55,6 @@ def graphique(fig, question, lecture, formule, limite, *, temps=False, horizonta
     with st.expander("Les mathématiques"):
         st.latex(formule)
         st.write(limite)
-        st.caption("Démonstration à compléter par l’étudiant.")
 
 
 st.title("Analyse technique")

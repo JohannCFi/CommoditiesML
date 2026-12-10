@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import urllib.request
 
+BULLETIN_DATE="2026-09-28"
+BULLETIN_NUMERO=186
 URL_BASE="https://webdoc.agsci.colostate.edu/koontz/Meeting-CLA/"
 PIECES={
     "options":("Section56_Corn_Oat_RoughRice_Options.pdf","ddd07a638ab49922ac509a85528d526ccfc3603bb6c5164b825a0208c605bdbc"),
@@ -38,7 +40,7 @@ def extraire(pdf_options,pdf_termes):
                 if not re.fullmatch(r"\d*[0-7]",reg):
                     raise ValueError("Convention de prime non reconnue.")
                 prime=int(reg)//10+(int(reg)%10)/8
-                lignes.append(dict(date="2026-09-28",contrat="ZCZ26",echeance_terme="2026-12-14",
+                lignes.append(dict(date=BULLETIN_DATE,contrat="ZCZ26",echeance_terme="2026-12-14",
                     echeance_option="2026-11-20",terme=523.0,exercice=exercice,sens=sens,prime=prime,
                     delta_absolu_bulletin=float(valeur((378,398)))))
     points={(l["sens"],l["exercice"]):l["prime"] for l in lignes}

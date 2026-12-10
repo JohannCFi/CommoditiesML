@@ -3,9 +3,10 @@ import numpy as np
 import pandas as pd
 
 from .marches import MOIS_LIVRAISON, calendrier
+from .protocole import GRAINE
 
 
-def construire(graine=20261208):
+def construire(graine=GRAINE):
     rng = np.random.default_rng(graine)
     seances = calendrier("2018-01-02", "2022-12-30")
     commun = rng.normal(size=len(seances))

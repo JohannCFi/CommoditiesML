@@ -268,7 +268,6 @@ with chart.expander("Les mathématiques"):
     st.latex(r"P_{t+h}^{(q)} = P_t \exp(\hat r_{t,h}^{(q)})")
     st.write("Le prix projeté convertit un quantile de rendement logarithmique en dollars. "
              "Les bornes visent 80 % de couverture. Les changements de contrat peuvent fausser cette estimation.")
-    st.caption("À compléter par l’étudiant : dérivation.")
 if r["ready"]:
     p0 = r["price"]
     outlook = (f"{r['subject']} vaut {usd(p0)} {r['unit']}. Le modèle prévoit {usd(p0 * (1 + r['pred']))} le {day(date_prevue)}, "

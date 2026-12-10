@@ -18,7 +18,7 @@ function charger():Promise<Moteur> {
 export function Maths({formule,limite}:{formule:string;limite:string}) {
   const ref=useRef<HTMLSpanElement>(null);
   useEffect(()=>{let actif=true;import("katex").then(k=>{if(actif&&ref.current)k.default.render(formule,ref.current,{throwOnError:false,output:"mathml"})});return()=>{actif=false}},[formule]);
-  return <details className="maths"><summary>Les mathématiques</summary><p><span ref={ref}>{formule}</span></p><p>{limite}</p><small>Dérivation à compléter par l’étudiant.</small></details>;
+  return <details className="maths"><summary>Les mathématiques</summary><p><span ref={ref}>{formule}</span></p><p>{limite}</p></details>;
 }
 export function Graphique({g,sombre}:{g:Figure;sombre:boolean}) {
   const cible=useRef<HTMLDivElement>(null);

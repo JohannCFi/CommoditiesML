@@ -18,7 +18,10 @@ if __name__=="__main__":
         e=racine/"echantillons"
         reconstruire(e,racine/"donnees_locales"/"rapports_ams")
         collecter_positions(e)
-        importer_options(racine/"donnees_locales"/"options_mais.csv")
+        try:
+            importer_options(racine/"donnees_locales"/"options_mais.csv")
+        except (OSError, ValueError) as exc:
+            print(f"Chaîne d’options non mise à jour ({exc}). La page options utilisera la copie locale si elle existe.",flush=True)
     dossier=racine/"resultats_locaux"/uuid4().hex
     calculer(racine,dossier)
     assembler(dossier)
