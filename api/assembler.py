@@ -43,6 +43,8 @@ def synthese(df,mat,demo):
           "Les heures de première diffusion des bulletins historiques ne sont pas attestées. Les résultats réels décrivent les marchés a posteriori. Les comparaisons prédictives complètes se consultent en démonstration."]}
 
 
+# Transforme les résultats en pages, puis bascule version.json d'un seul coup
+# (os.replace) : publication atomique.
 def assembler(dossier):
     dossier=Path(dossier)
     lire=lambda nom:json.loads((dossier/nom).read_text(encoding="utf-8"))

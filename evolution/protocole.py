@@ -7,6 +7,8 @@ RELEVE = pd.Timestamp("2026-12-08")
 GRAINE = 20261208
 
 
+# Garde-fou central : toute l'année 2027 est réservée à UNE évaluation finale.
+# Le code de développement refuse d'ouvrir des données de cette période.
 def developpement(table, borne=RELEVE):
     borne = pd.Timestamp(borne)
     if borne >= RESERVE_DEBUT:

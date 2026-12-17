@@ -1,3 +1,4 @@
+# Tableau de bord Streamlit de l'ancien prototype (pages dans views/).
 """Point d’entrée du tableau de bord local."""
 from pathlib import Path
 

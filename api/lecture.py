@@ -1,3 +1,4 @@
+# Glossaire et questions de compréhension affichés dans la page « apprendre ».
 JURY = {
     "0 · Faisabilité": ["Un document final prouve-t-il ce qui était public à la clôture ?", "Comment reconnaître une cotation par échéance ?", "Quelle licence autorise la diffusion des données brutes ?", "Une seule chaîne suffit-elle à mesurer les changements de volatilité ?", "Pourquoi 2026 ne constitue-t-elle plus une période vierge ?"],
     "1 · Contrats": ["Comment contrôler un changement de contrat avec trois règlements ?", "Que mesure la pente de la courbe pour un acheteur ?", "Quel coût exclut l’indicateur de portage ?", "Comment distinguer un prix stable d’une cotation périmée ?", "Que devient le rendement après une séance manquante ?"],

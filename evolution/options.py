@@ -20,6 +20,7 @@ def _entrees(terme, exercice, duree, taux, volatilite):
         raise ValueError("Prix strictement positifs, durée et volatilité positives ou nulles requis.")
 
 
+# Black (1976) : formule européenne sur terme, utilisée comme référence.
 def prix_noir76(terme, exercice, duree, taux, volatilite, sens="achat"):
     """Approximation européenne de Black (1976), en unités de cotation du terme."""
     _entrees(terme, exercice, duree, taux, volatilite)
@@ -32,6 +33,8 @@ def prix_noir76(terme, exercice, duree, taux, volatilite, sens="achat"):
     return float(actualisation * signe * (terme * ndtr(signe*d1) - exercice * ndtr(signe*(d1-ecart))))
 
 
+# Arbre binomial recombinant avec exercice anticipé (option américaine).
+# p = 1/(1+u) rend le cours à terme martingale sous la mesure risque-neutre.
 def _arbre(terme, exercice, duree, taux, volatilite, sens, pas, americain):
     _entrees(terme, exercice, duree, taux, volatilite)
     signe = _signe(sens)
@@ -65,6 +68,7 @@ def prix_arbre(terme, exercice, duree, taux, volatilite, sens="achat", pas=201, 
     return _arbre(terme,exercice,duree,taux,volatilite,sens,pas,americain)[0]
 
 
+# Inverse l'arbre : cherche la volatilité qui redonne la prime observée (Brent).
 def volatilite_implicite(prime, terme, exercice, duree, taux, sens="achat", pas=201):
     if not np.isfinite(prime) or prime < 0 or duree <= 0:
         raise ValueError("Prime ou durée inexploitable.")
@@ -91,6 +95,8 @@ def sensibilites(terme, exercice, duree, taux, volatilite, sens="achat", pas=201
             "rho_par_point":.01*(prix(duree,taux+.0001,volatilite)-prix(duree,taux-.0001,volatilite))/.0002}
 
 
+# SVI : variance totale w(k) = a + b (rho (k-m) + sqrt((k-m)^2 + s^2)),
+# avec k = log(K/F).
 def variance_svi(k, params):
     a,b,rho,m,s = params
     x=np.asarray(k)-m
@@ -112,6 +118,8 @@ def _controle_courbe(exercices,prix,tolerance=1e-8):
             "papillons_negatifs":int(np.sum(np.diff(pentes)<-tolerance))}
 
 
+# Une séance de cotations : volatilités implicites, ajustement SVI, contrôles
+# d'arbitrage puis densité risque-neutre (dérivée seconde du prix en K).
 def bilan_chaine(chaine, taux, pas=121):
     """Une seule date. Les options sont explicitement associées au contrat livré."""
     df=pd.DataFrame(chaine).copy()

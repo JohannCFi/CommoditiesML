@@ -1,3 +1,4 @@
+# Mise en forme des pages dépendance (ACP, copules, régimes) et options.
 """Mise en forme de résultats enregistrés, sans ajustement de modèle."""
 import pandas as pd
 

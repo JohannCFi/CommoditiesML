@@ -1,3 +1,4 @@
+# Prototype : synthèse des prévisions pour un lecteur non statisticien.
 """Page « Synthèse » : ce qu'un manager doit retenir des prévisions, sans vocabulaire statistique."""
 import pickle
 from html import escape

@@ -37,6 +37,8 @@ def courbe_standard(cours,coupure):
     return _acp(np.log(niveaux).diff())
 
 
+# Calcule tout pour les deux modes, réel et démonstration synthétique, gardés
+# dans des fichiers distincts. La coupure d'apprentissage est à 75 % des dates.
 def calculer(racine,sortie):
     racine,sortie=Path(racine),Path(sortie)
     sortie.mkdir(parents=True,exist_ok=True)

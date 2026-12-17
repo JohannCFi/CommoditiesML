@@ -1,3 +1,4 @@
+# Prototype : relevé figé de l'audit initial des données (phase 0).
 """Relevés de l'audit initial du 8 décembre 2026. Aucune actualisation automatique."""
 from pathlib import Path
 

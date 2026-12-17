@@ -1,3 +1,9 @@
+# Point d'entrée de l'application actuelle. Chaîne hors ligne :
+#   1. (option --collecte) rapports USDA AMS, positions CFTC, options CME
+#   2. evolution/recherche.py : calculs scientifiques -> JSON
+#   3. api/assembler.py : mise en forme des pages ; api/soutenance.py : dossier
+# Chaque exécution écrit dans un dossier neuf : l'ancienne version reste servie
+# tant que la nouvelle n'est pas complète.
 """Une reconstruction complète des analyses ; la collecte en ligne est facultative."""
 import argparse
 from pathlib import Path

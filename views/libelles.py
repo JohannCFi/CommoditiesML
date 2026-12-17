@@ -1,3 +1,4 @@
+# Prototype : traduction française des noms internes.
 """Libellés français des clés historiques enregistrées par le moteur de calcul."""
 import re
 

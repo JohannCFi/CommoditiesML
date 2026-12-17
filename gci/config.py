@@ -1,3 +1,6 @@
+# PROTOTYPE (non utilisé par l'application actuelle).
+# Il prévoit le rendement log à 5 jours à partir des prix, de la macro et de la
+# météo. Ce fichier rassemble tous les réglages de l'expérience.
 """Configuration globale du prototype Global Commodity Intelligence."""
 
 START = "2010-01-01"

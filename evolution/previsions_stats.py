@@ -4,12 +4,16 @@ from scipy.special import xlogy
 from scipy.stats import t as student
 
 
+# Perte log(v) + y/v : compare la variance prévue v à la variance observée y.
 def qlike(y, v):
     """QLIKE à une constante dépendante de l'observation près, définie même si y=0."""
     v = np.maximum(1e-12, v)
     return np.log(v) + y / v
 
 
+# Deux modèles diffèrent-ils vraiment ? Les fenêtres se chevauchent, donc les
+# pertes sont autocorrélées : variance HAC (Bartlett) et correction de Harvey,
+# Leybourne et Newbold.
 def diebold_mariano(dates, pertes, horizon=20):
     """Différence de pertes ; chaque retard HAC est mesuré en vraies séances."""
     d = np.asarray(pertes, float)
@@ -29,6 +33,7 @@ def diebold_mariano(dates, pertes, horizon=20):
     return float(2 * student.sf(abs(statistique), n-1))
 
 
+# Correction des tests multiples (contrôle du risque de faux positif global).
 def holm(valeurs, nombre_prevu=None):
     """Correction de Holm ; les comparaisons non calculables comptent dans la famille."""
     valides = sorted((p, i) for i, p in enumerate(valeurs) if p is not None)
@@ -73,6 +78,8 @@ def es_grille(quantiles):
     return np.sum((quantiles[..., 1:] + quantiles[..., :-1]) * np.diff(QUEUE) / 2, axis=-1) / .025
 
 
+# Contrôles de la VaR (Kupiec : fréquence ; Christoffersen : indépendance) et de
+# l'ES (Z2 d'Acerbi-Székely), avec p-valeurs obtenues par simulation.
 def controles(pertes, quantiles, seances, repetitions, rng):
     """Test AS inconditionnel Z2. Sous H0, U uniforme iid ; la queue est celle prévue."""
     pertes = np.asarray(pertes)

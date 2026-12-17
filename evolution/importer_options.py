@@ -16,6 +16,7 @@ PIECES={
 }
 
 
+# Relit le bulletin CME vérifié par son empreinte ; refuse toute autre édition.
 def extraire(pdf_options,pdf_termes):
     import pdfplumber
     for data,key in [(pdf_options,"options"),(pdf_termes,"termes")]:

@@ -1,3 +1,4 @@
+# Génère le dossier HTML imprimable à partir des résultats d'une version.
 """Générer le dossier français imprimable à partir d'une version de résultats hors ligne."""
 import argparse
 import json

@@ -1,3 +1,5 @@
+# Démarre le serveur local (api/serveur.py, port 8765) et ouvre le navigateur
+# dès qu'une étude répond. Aucun calcul de modèle ici.
 """Ouvre le navigateur lorsque l’observatoire local est prêt."""
 import json
 import threading

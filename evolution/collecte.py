@@ -46,6 +46,8 @@ def recenser(page):
     return entrees
 
 
+# Lit la première page d'un rapport USDA AMS (PDF) et en extrait les règlements
+# CBOT par échéance. L'empreinte SHA-256 permet de tracer chaque valeur.
 def extraire(pdf, jour_rapport, url):
     if not pdf.startswith(b"%PDF"):
         raise ValueError("Le serveur a renvoyé un document qui n'est pas un PDF.")
@@ -100,6 +102,8 @@ def relever(entree, cache):
         return [], {"date_rapport": jour, "url": url, "motif": str(exc)}
 
 
+# La première observation rencontrée pour (date, matière, échéance) est gardée :
+# une correction publiée plus tard ne doit pas réécrire le passé.
 def reconstruire(sortie, cache, pages=83, debut="2022-05-01"):
     sortie.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
