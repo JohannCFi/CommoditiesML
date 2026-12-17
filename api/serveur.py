@@ -1,3 +1,5 @@
+# FastAPI : sert les résultats déjà calculés et l'interface compilée.
+# Seul /api/strategie calcule à la demande (arbre d'options).
 """L’API lit les résultats archivés. Seul le calculateur d’options fonctionne à la demande."""
 import json
 from datetime import date

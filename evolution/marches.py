@@ -20,6 +20,8 @@ def calendrier(debut, fin):
     return _calendrier(pd.Timestamp(debut).date(), pd.Timestamp(fin).date())
 
 
+# Un contrat à terme expire : on suit à chaque séance la prochaine livraison
+# strictement après le mois courant (règle calendaire, donc reproductible).
 def echeance_active(date, matiere):
     """Règle candidate : rouler à la dernière clôture du mois précédant la livraison."""
     date = pd.Timestamp(date)
@@ -45,6 +47,9 @@ def normaliser(table):
     return frame.sort_values(["matiere", "contrat", "date"]).reset_index(drop=True)
 
 
+# Le rendement compare deux prix du MÊME contrat sur deux séances consécutives.
+# Raccorder deux échéances créerait un saut qu'aucun détenteur n'a subi.
+# Une lacune n'est jamais comblée : le rendement reste manquant.
 def rendements(table):
     """Log-rendements intra-contrat sur séances consécutives du calendrier des grains."""
     x = normaliser(table)
@@ -86,6 +91,8 @@ def actifs(table):
     return res.sort_values(["matiere", "date"]).reset_index(drop=True)
 
 
+# Étiquettes futures : variance réalisée (somme des r^2) et rendement cumulé sur
+# h séances, sur un seul contrat. Utilisables seulement après fin_cible.
 def cibles(table, horizon=20):
     """Rendement et somme des rendements logarithmiques au carré des h prochaines séances.
 

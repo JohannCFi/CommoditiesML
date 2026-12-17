@@ -20,6 +20,7 @@ def _queue_empirique(pertes, alpha=.025):
     return float((classees[:m].sum()+frontiere)/poids)
 
 
+# Statistiques a posteriori sur le réel : aucune prévision ni test de modèle.
 def decrire(table,fin_developpement):
     fin=pd.Timestamp(fin_developpement)
     if fin>=pd.Timestamp("2027-01-01"):

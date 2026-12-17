@@ -1,3 +1,6 @@
+# Collecte : cours (yfinance) et météo (Open-Meteo / ERA5) avec cache CSV.
+# Le mode synthétique plante des effets connus pour tester le pipeline ;
+# Brent et cuivre servent de témoins sans effet météo.
 """Collecte des données : prix (yfinance), météo (Open-Meteo / ERA5), macro (yfinance).
 Le générateur synthétique est utilisé uniquement sur demande explicite.
 Le générateur *plante* volontairement quelques effets météo (voir `synthetic`) : il sert

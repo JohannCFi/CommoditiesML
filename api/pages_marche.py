@@ -1,3 +1,4 @@
+# Mise en forme des pages sur les contrats, la courbe et les roulements.
 """Mise en forme hors ligne des résultats descriptifs pour les pages des contrats."""
 from pathlib import Path
 

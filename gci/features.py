@@ -73,6 +73,8 @@ def weather_features(wx: dict, regions: list[str], index: pd.DatetimeIndex) -> p
     return wf
 
 
+# Assemble X (variables connues en t) et y = log P(t+h) - log P(t).
+# Seule la cible regarde le futur ; les variables sont tournées vers le passé.
 def build_dataset(name: str, px: pd.Series, macro: pd.DataFrame, wx: dict, regions: list[str], h: int):
     px = clean_prices(px)
     idx = px.index

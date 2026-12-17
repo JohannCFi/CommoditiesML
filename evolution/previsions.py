@@ -9,6 +9,10 @@ from lightgbm import LGBMRegressor
 from .previsions_stats import NIVEAUX, controles, diebold_mariano, es_grille, holm, qlike
 
 
+# Question 1 : quelle variance sur les 20 prochaines séances ?
+#   Historique, GARCH(1,1), HAR, HAR saisonnier, LightGBM.
+# Question 2 : quelle perte extrême à 5 séances (VaR, ES) ?
+#   Simulation historique, historique filtrée, régression quantile.
 VOL = ["Historique", "GARCH(1,1)", "HAR", "HAR saisonnier", "Boosting de gradient (LightGBM)"]
 RISQUE = ["Simulation historique", "Simulation historique filtrée", "Régression quantile"]
 X = ["j", "s", "m"]
@@ -16,6 +20,8 @@ XS = X + ["sin", "cos"]
 POSITIONS = {"Acheteuse": -1., "Vendeuse": 1.}
 
 
+# GARCH(1,1) : v_t = w + a r_{t-1}^2 + b v_{t-1}, avec a + b < 1 (stationnarité).
+# Quasi-vraisemblance gaussienne ; la récursion repart à chaque rupture de série.
 def _garch_parametres(r, coupures=None):
     """Vraisemblance gaussienne centrée, rendements en points de pourcentage."""
     x = 100*np.asarray(r, float)
@@ -40,6 +46,8 @@ def _garch_parametres(r, coupures=None):
     return (*map(float,essai.x),float(debut)) if essai.success else None
 
 
+# Cumul fermé des 20 variances attendues : retour géométrique (raison a + b)
+# vers la variance de long terme w / (1 - a - b).
 def _garch_previsions(r, param):
     """Filtrage causal indépendant pour chaque contrat et après chaque lacune."""
     w, a, b, depart = param
@@ -55,6 +63,8 @@ def _garch_previsions(r, param):
     return res
 
 
+# Variables HAR : dernier carré (j), moyennes sur 5 (s) et 22 séances (m).
+# Elles sont décalées : la décision en t n'utilise que l'information jusqu'à t-1.
 def _base(df, seances, source):
     base = []
     for contrat, bloc in df.groupby("contrat"):
@@ -116,6 +126,9 @@ def _modeles_vol(tr, graine):
     return ajustements
 
 
+# Position acheteuse : perte = -rendement ; vendeuse : perte = +rendement.
+# L'historique filtré divise les pertes passées par leur volatilité puis les
+# remet à l'échelle de la volatilité du jour.
 def _risques(tr, te):
     tab={}
     sx = np.maximum(1e-8,np.sqrt(5*tr.m.to_numpy()))
@@ -144,6 +157,9 @@ def _statut(source, texte):
             "risque":{}, "avertissements":[texte]}
 
 
+# Orchestration : contrôles des données, puis ré-estimation tous les 63 jours sur
+# les seules cibles terminées avant le bloc (purge). En données réelles, sans
+# heure de publication attestée, aucune évaluation prédictive n'est produite.
 def analyser(cours, *, source, fin_developpement, debut_reserve=None, min_apprentissage=252,
              reestimation=63, simulations=1999, graine=17):
     """Une matière par appel. Source = reelle/synthetique. Dates inclusives de développement.

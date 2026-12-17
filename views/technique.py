@@ -1,3 +1,4 @@
+# Prototype : métriques, backtest et importance des variables.
 """Vue technique du prototype historique de prévision des rendements."""
 import pickle
 from pathlib import Path

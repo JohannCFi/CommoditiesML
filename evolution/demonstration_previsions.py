@@ -1,3 +1,4 @@
+# Exemple autonome sur un seul contrat fictif pour exercer evolution/previsions.py.
 """Exemple reproductible, strictement synthétique, pour éprouver les calculs des phases 2 et 3."""
 import argparse
 import json

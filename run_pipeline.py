@@ -1,3 +1,6 @@
+# Ancien prototype (voir gci/) : collecte, variables, walk-forward et évaluation,
+# puis écriture de outputs/results.pkl, lu par le tableau de bord Streamlit.
+# L'application actuelle se reconstruit avec reconstruire_etude.py.
 import argparse
 from gci.pipeline import run
 

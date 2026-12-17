@@ -11,6 +11,7 @@ from scipy.special import logsumexp
 from sklearn.decomposition import PCA
 
 
+# Interpole la courbe à 30, 60, 90 et 180 jours, sans jamais extrapoler.
 def maturites_constantes(cotations, jours=(30,60,90,180)):
     """Interpolation linéaire par séance, sans prolongement des extrémités."""
     df=pd.DataFrame(cotations).copy()
@@ -53,6 +54,8 @@ def _portemanteau(x,retards=10,degres_perdus=0):
     return float(stats.chi2.sf(q,retards-degres_perdus))
 
 
+# Filtre ARMA(1,1)-GARCH(1,1) : les copules exigent des résidus proches de l'iid.
+# Si le test de Ljung-Box est rejeté, le marché est écarté des copules.
 def _marge(serie):
     # La série d'entrée inclut les séances manquantes : ne pas souder deux
     # séquences de part et d'autre d'une lacune dans une récurrence temporelle.
@@ -117,6 +120,8 @@ def _probabilites(xy,q):
     return p
 
 
+# Sépare la dépendance des lois marginales (rangs des résidus). Compare les
+# familles sur la probabilité de chute conjointe, surtout la dépendance de queue.
 def copules(residus,q=.05,repetitions=49,graine=41):
     x=pd.DataFrame(residus).dropna().to_numpy()
     if x.shape[1]!=2 or len(x)<60 or not 0<q<.5 or not 0<=repetitions<=2000:
@@ -139,6 +144,8 @@ def copules(residus,q=.05,repetitions=49,graine=41):
     return rows
 
 
+# Modèle de Markov caché à deux états (calme / agité, ordonnés par variance).
+# Le filtrage n'utilise que le passé après la coupure d'apprentissage.
 def regimes_filtres(serie,fin_apprentissage,graine=41):
     """HMM normal à deux états, ordonnés par variance, apprentissage et filtrage séparés."""
     from hmmlearn.hmm import GaussianHMM

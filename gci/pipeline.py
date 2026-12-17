@@ -12,6 +12,8 @@ from . import models as M
 OUT = Path(__file__).resolve().parent.parent / "outputs" / "results.pkl"
 
 
+# Pour une matière : variables, walk-forward, métriques, backtest, test
+# incrémental, couverture de l'intervalle q10-q90 et prévision courante.
 def run_one(name, spec, data, h=C.HORIZON):
     px, F, y, groups = build_dataset(name, data["prices"][name], data["macro"], data["weather"], spec["regions"], h)
     full_cols = M.cols_for(groups, "Full")

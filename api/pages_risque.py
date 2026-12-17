@@ -1,3 +1,4 @@
+# Mise en forme des pages volatilité et risque (ou message d'indisponibilité).
 """Mise en forme française des résultats déjà calculés des phases volatilité et risque."""
 import math
 

@@ -56,6 +56,9 @@ def cols_for(groups: dict, fset: str) -> list[str]:
     return [c for c, g in groups.items() if g in allowed]
 
 
+# Validation chronologique à fenêtre expansive. Au bloc débutant en s, une cible
+# y_t n'est connue que si t + h <= s : on s'arrête donc à s - h (purge), sinon
+# l'apprentissage contiendrait des prix du bloc testé (fuite d'information).
 def walk_forward(F: pd.DataFrame, y: pd.Series, groups: dict, h: int = C.HORIZON,
                  min_train: int = C.MIN_TRAIN, step: int = C.RETRAIN_STEP) -> pd.DataFrame:
     n = len(F)
@@ -106,6 +109,8 @@ def pred_metrics(p: pd.Series, y: pd.Series) -> dict:
     return dict(IC=float(ic), DirAcc=dirc, R2_oos=float(r2), N=int(len(d)))
 
 
+# La météo apporte-t-elle un gain ? Bootstrap stationnaire (blocs de longueur
+# aléatoire) pour conserver la dépendance temporelle créée par le chevauchement.
 def ic_diff_bootstrap(p_full: pd.Series, p_base: pd.Series, y: pd.Series,
                       block: int = 21, B: int = 500, seed: int = 0) -> dict:
     """Bootstrap stationnaire (Politis-Romano) de IC(full) - IC(baseline). H0 : pas de gain incrémental."""
